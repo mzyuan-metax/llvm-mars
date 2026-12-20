@@ -1,0 +1,83 @@
+--- a/llvm/include/llvm/IR/Intrinsics.td
++++ b/llvm/include/llvm/IR/Intrinsics.td
+@@ -3224,5 +3224,6 @@
+ include "llvm/IR/IntrinsicsVE.td"
+ include "llvm/IR/IntrinsicsDirectX.td"
+ include "llvm/IR/IntrinsicsLoongArch.td"
++include "llvm/IR/IntrinsicsHTCore.td"
+ 
+ #endif // TEST_INTRINSICS_SUPPRESS_DEFS
+--- a/llvm/include/llvm/IR/CMakeLists.txt
++++ b/llvm/include/llvm/IR/CMakeLists.txt
+@@ -26,4 +26,5 @@
+ tablegen(LLVM IntrinsicsX86.h -gen-intrinsic-enums -intrinsic-prefix=x86)
+ tablegen(LLVM IntrinsicsXCore.h -gen-intrinsic-enums -intrinsic-prefix=xcore)
+ tablegen(LLVM IntrinsicsVE.h -gen-intrinsic-enums -intrinsic-prefix=ve)
++tablegen(LLVM IntrinsicsHTCore.h -gen-intrinsic-enums -intrinsic-prefix=htcore)
+ add_public_tablegen_target(intrinsics_gen)
+--- a/llvm/lib/IR/Intrinsics.cpp
++++ b/llvm/lib/IR/Intrinsics.cpp
+@@ -20,6 +20,7 @@
+ #include "llvm/IR/IntrinsicsARM.h"
+ #include "llvm/IR/IntrinsicsBPF.h"
+ #include "llvm/IR/IntrinsicsHexagon.h"
++#include "llvm/IR/IntrinsicsHTCore.h"
+ #include "llvm/IR/IntrinsicsLoongArch.h"
+ #include "llvm/IR/IntrinsicsMips.h"
+ #include "llvm/IR/IntrinsicsNVPTX.h"
+--- a/mlir/include/mlir/Dialect/LLVMIR/CMakeLists.txt
++++ b/mlir/include/mlir/Dialect/LLVMIR/CMakeLists.txt
+@@ -101,3 +101,17 @@
+ mlir_tablegen(XeVMOpsAttributes.h.inc -gen-attrdef-decls -attrdefs-dialect=xevm)
+ mlir_tablegen(XeVMOpsAttributes.cpp.inc -gen-attrdef-defs -attrdefs-dialect=xevm)
+ add_mlir_dialect_tablegen_target(MLIRXeVMConversionsIncGen)
++
++set(LLVM_TARGET_DEFINITIONS HPCCOps.td)
++mlir_tablegen(HPCCOps.h.inc -gen-op-decls)
++mlir_tablegen(HPCCOps.cpp.inc -gen-op-defs)
++mlir_tablegen(HPCCOpsDialect.h.inc -gen-dialect-decls -dialect=hpcc)
++mlir_tablegen(HPCCOpsDialect.cpp.inc -gen-dialect-defs -dialect=hpcc)
++mlir_tablegen(HPCCOpsEnums.h.inc -gen-enum-decls)
++mlir_tablegen(HPCCOpsEnums.cpp.inc -gen-enum-defs)
++mlir_tablegen(HPCCOpsAttributes.h.inc -gen-attrdef-decls -attrdefs-dialect=hpcc)
++mlir_tablegen(HPCCOpsAttributes.cpp.inc -gen-attrdef-defs -attrdefs-dialect=hpcc)
++mlir_tablegen(HPCCOpsTypes.h.inc -gen-typedef-decls -typedefs-dialect=hpcc)
++mlir_tablegen(HPCCOpsTypes.cpp.inc -gen-typedef-defs -typedefs-dialect=hpcc)
++mlir_tablegen(HPCCConversions.inc -gen-llvmir-conversions)
++add_mlir_dialect_tablegen_target(MLIRHPCCOpsIncGen)
+--- a/mlir/lib/Dialect/CMakeLists.txt
++++ b/mlir/lib/Dialect/CMakeLists.txt
+@@ -12,6 +12,7 @@
+ add_subdirectory(EmitC)
+ add_subdirectory(Func)
+ add_subdirectory(GPU)
++add_subdirectory(HPCC)
+ add_subdirectory(Index)
+ add_subdirectory(IRDL)
+ add_subdirectory(Linalg)
+--- a/mlir/include/mlir/Conversion/Passes.td
++++ b/mlir/include/mlir/Conversion/Passes.td
+@@ -1814,4 +1814,13 @@
+   ];
+ }
+ 
++def ConvertGpuOpsToHPCCOps : Pass<"convert-gpu-to-hpcc"> {
++  let summary = "Generate HPCC operations for gpu operations";
++  let dependentDialects = [
++    "::mlir::cf::ControlFlowDialect",
++    "::mlir::memref::MemRefDialect",
++    "::mlir::HPCC::HPCCDialect",
++  ];
++}
++
+ #endif // MLIR_CONVERSION_PASSES
+--- a/mlir/lib/Conversion/CMakeLists.txt
++++ b/mlir/lib/Conversion/CMakeLists.txt
+@@ -30,6 +30,7 @@
+ add_subdirectory(GPUCommon)
+ add_subdirectory(GPUToLLVMSPV)
+ add_subdirectory(GPUToNVVM)
++add_subdirectory(GPUToHPCC)
+ add_subdirectory(GPUToROCDL)
+ add_subdirectory(GPUToSPIRV)
+ add_subdirectory(IndexToLLVM)

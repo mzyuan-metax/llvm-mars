@@ -1,0 +1,11 @@
+module {
+  llvm.func @k(%arg0: f32, %arg1: f64) -> f32 {
+    %0 = math.sqrt %arg0 : f32
+    %1 = math.sqrt %arg1 : f64
+    %2 = llvm.fdiv %1, %1  : f64
+    %3 = llvm.fptrunc %2 : f64 to f32
+    %4 = llvm.fadd %0, %3  : f32
+    llvm.return %4 : f32
+  }
+}
+
