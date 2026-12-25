@@ -55,7 +55,7 @@ export PATH=<dir>/mars_llvm/bin:$PATH   # 如需包内工具
 | 日期 | 场景 | 结论 | 说明与处理 |
 |---|---|---|---|
 | 2026-12-25 | 一键 runner 入库 + 双二进制真机终验 | **ALL PASS** | `bash mars/tests/run_all.sh`（CPU-only 契约门禁）：mlir-opt 在位 + hpcc 方言注册 + `--convert-gpu-to-hpcc` pass 在位 + arith 直通 roundtrip；**双二进制**实证（mars_llvm 包线 `/home/test/mars_llvm/bin/mlir-opt` + triton 3.9 内置线 `triton/backends/mars/bin/mlir-opt`）均 ALL PASS |
-| 2026-12-25 | gpu2hpcc 全量转换定界 | ⏳ SKIP | pass 为部分转换契约（gpu.return 等不在 legalization 集；最小样本失败）；完整 gpu.launch_func 上下文样本未定 → 四态 ⏳ 不计分母（reports/ops-coverage.md）；bring-up 坑入档：gpu.container_module 属性须挂外层 builtin.module |
+| 2026-12-25 | gpu2hpcc 全量转换定界 | ❌ 实锤缺口 | 三类样本形态（裸 gpu.func / 完整 launch_func 上下文 / 无终止符）均在 gpu.return legalization 失败——pass 本体不完整（厂商索取项）；覆盖率改口径 3/4=75%；bring-up 坑入档：gpu.container_module 属性须挂外层 builtin.module |
 | 2026-12-25 | 四态清单新增 | 在位 | `mars/reports/ops-coverage.md`（实证面 3/3=100%）；README 中英双版 |
 
 ## 7. 已知限制/边界

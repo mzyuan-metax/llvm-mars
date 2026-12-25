@@ -16,8 +16,8 @@ gpu.return 等不在其 legalization 集）→ 列 ⏳ 不计分母。
 |---|---|---|
 | 支持 ✅ | 3 | — |
 | 不支持 ❌ | 0 | — |
-| 初判不支持 ⏳ | 1 | — |
-| **覆盖率 = 3/(3+0)** | — | **100%**（实证面；⏳ 不计分母） |
+| 不支持 ❌（pass 不完整） | 1 | — |
+| **覆盖率 = 3/(3+1)** | — | **75%**（gpu.return 缺口 ❌ 计分母） |
 
 ## 支持（✅，3 项，双二进制实证）
 
@@ -31,7 +31,7 @@ gpu.return 等不在其 legalization 集）→ 列 ⏳ 不计分母。
 
 | 项 | 初判依据 | 调研方向 |
 |---|---|---|
-| gpu→hpcc 全量转换实证 | pass 部分转换契约；最小样本 legalization 失败（gpu.return 不在集合）；完整 launch 上下文样本未定 | 取 triton-mars 编译链真实 ttgir 样本作转换输入实证 |
+| gpu→hpcc 全量转换 | **实锤缺口**：三类样本形态（裸 gpu.func / 完整 gpu.launch_func 上下文 / 无终止符）均在 `gpu.return` legalization 失败（`failed to legalize operation 'gpu.return' that was explicitly marked illegal`）——pass 本体不完整（仅转换部分 gpu op；pass 实现层无源码，厂商索取项同 §5-1） | 厂商补全 pass 后复跑 runner gpu2hpcc 步 |
 
 ## 不支持（❌，0 项）/ 转支持（⬆️）
 
