@@ -5,7 +5,6 @@
 llvm-mars = **LLVM + HPCC 方言工具链**（Mars HTHPCC 平台）。本分支（`main` / `3.10.2.6`）为**二进制包版本线**：Mars HTHPCC 软件栈的 LLVM/MLIR 工具链包（`mars_llvm`，版本 3.10.2.6）——LLVM/MLIR 静态库（预编译）+ 头文件 + HPCC 方言源（LLVMIR 方言层 `.td`/`.h`/`.inc`，包内随附）+ HTCore 内建 + GPUToHPCC 转换层（预编译实现 + 接口头）。该包是 triton-mars 3.6 线的 `LLVM_SYSPATH` 编译依赖（triton 3.6 全源码构建即以此建成并真卡验证）。
 
 - 上游：[LLVM Project](https://llvm.org/)（Apache-2.0 WITH LLVM-exception）
-- mars 版本标识：`llvm3.10.2.6-hpcc3.10.2.6`
 - 形态：**binary_only**（工具链包产物；完整源码仓需厂商提供——GPUToHPCC 转换 pass 的 C++ 实现不可从包内回收，见 AGENTS.md §7）
 - 版本线布局：`main`/`3.10.2.6` = 二进制包版本线（本分支）；`triton-3.9` 分支 = triton-mars 编译依赖线（上游 LLVM 自 pin + 方言 overlay，见该分支 README）
 

@@ -50,6 +50,14 @@ export PATH=<dir>/mars_llvm/bin:$PATH   # 如需包内工具
 - 包完整性：sha256 `ecef4ab3…54c2c1`（全值见 `MANIFEST.md`）；拉取传输后本地复算一致。
 - GPU 纪律：涉及真卡验证时 `ht-smi` 前查（共享机并发负载会触发驱动队列超时）。
 
+## 6A. 功能测试闭环与 runner 记录（2026-12-25，§5A；AGENTS 承载不写入 README）
+
+| 日期 | 场景 | 结论 | 说明与处理 |
+|---|---|---|---|
+| 2026-12-25 | 一键 runner 入库 + 双二进制真机终验 | **ALL PASS** | `bash mars/tests/run_all.sh`（CPU-only 契约门禁）：mlir-opt 在位 + hpcc 方言注册 + `--convert-gpu-to-hpcc` pass 在位 + arith 直通 roundtrip；**双二进制**实证（mars_llvm 包线 `/home/test/mars_llvm/bin/mlir-opt` + triton 3.9 内置线 `triton/backends/mars/bin/mlir-opt`）均 ALL PASS |
+| 2026-12-25 | gpu2hpcc 全量转换定界 | ⏳ SKIP | pass 为部分转换契约（gpu.return 等不在 legalization 集；最小样本失败）；完整 gpu.launch_func 上下文样本未定 → 四态 ⏳ 不计分母（reports/ops-coverage.md）；bring-up 坑入档：gpu.container_module 属性须挂外层 builtin.module |
+| 2026-12-25 | 四态清单新增 | 在位 | `mars/reports/ops-coverage.md`（实证面 3/3=100%）；README 中英双版 |
+
 ## 7. 已知限制/边界
 
 - **源码仓缺位**：完整 LLVM fork 源（LLVM 22.0.0git + HPCC 方言 + HTCore 内建 + GPUToHPCC 变换 pass）为厂商私有、无公开 fork（GitHub 排查实证）——源码级 llvm-mars 仓 = **S5 类厂商索取项**，本仓以 binary_only 形态承载可得部分。
