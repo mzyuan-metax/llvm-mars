@@ -22,8 +22,9 @@
 
 | 路径 | 说明 |
 |---|---|
-| `README.md` | 七节说明（本分支） |
+| `README.md` | 十节说明 + 中英双版（`README_CN.md`；本分支） |
 | `MANIFEST.md` | 包清单：sha256/大小/条目数/结构摘要 |
+| `mars/PROMPT.md` | 完整提示词与约束（README「提示词」节入口） |
 | `mars_llvm_filelist.txt` | 包内全量文件清单（5391 条目） |
 | `LICENSE` | Apache-2.0 WITH LLVM-exception（源内容）+ 二进制分发物条款说明 |
 
